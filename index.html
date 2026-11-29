@@ -156,20 +156,18 @@ button.secondary{background:#16835b}
     padding:0!important;
   }
 
-  header,
-.form-panel,
-.actions,
-.currency-exchange,
-#rateFrom,
-#rateTo,
-#rateAmount,
-#rateResult,
-#rateStatus,
-button,
-input,
-select,
-textarea{
+
+body > *:not(.paper){
   display:none!important;
+}
+
+body > .paper{
+  display:block!important;
+  visibility:visible!important;
+}
+
+.paper *{
+  visibility:visible!important;
 }
 
   .paper{
