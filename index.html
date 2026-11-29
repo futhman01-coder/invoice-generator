@@ -140,12 +140,10 @@ button.secondary{background:#16835b}
     font-size:12px;
   }
 
+@page {
+  size: A4;
+  margin: 8mm;
 }
-@page{
-  size:A4;
-  margin:8mm;
-}
-
 @media print{
 
   *{
@@ -512,8 +510,8 @@ button.secondary{background:#16835b}
 <body>
 <div class="container">
 <header>
-<h1>Invoice & Receipt Generator</h1>
-<p>Create professional invoices and receipts for your business.</p>
+<h1>Professional Invoice & Receipt Generator</h1>
+<p>Create, customise and download professional business invoices and receipts in multiple currencies.</p>
 </header>
 
 <div class="panel form-panel">
@@ -758,6 +756,11 @@ getExchangeRate();
 <option>INVOICE</option>
 <option>RECEIPT</option>
 </select>
+  <label>PDF Paper Size</label>
+<select id="paperSize" onchange="updatePaperSize()">
+  <option value="A4">A4 (International)</option>
+  <option value="Letter">US Letter (USA / Canada)</option>
+</select>
 
 <div class="grid">
 <div>
@@ -850,8 +853,7 @@ oninput="update()">
 <label>Additional notes</label>
 <textarea id="notes" placeholder="Thank you for your business!" oninput="update()"></textarea>
 
-<div class="actions">
-<button class="secondary" onclick="window.print()">Print / Save as PDF</button>
+<button class="secondary" onclick="updatePaperSize(); window.print()">Print / Save as PDF</button>
 </div>
 </div>
 
@@ -1018,6 +1020,25 @@ function previewLogo(event){
   };
 
   reader.readAsDataURL(file);
+}
+
+function updatePaperSize(){
+  const selectedSize = document.getElementById("paperSize").value;
+
+  let pageStyle = document.getElementById("dynamicPageSize");
+
+  if (!pageStyle) {
+    pageStyle = document.createElement("style");
+    pageStyle.id = "dynamicPageSize";
+    document.head.appendChild(pageStyle);
+  }
+
+  pageStyle.textContent = `
+    @page {
+      size: ${selectedSize};
+      margin: 8mm;
+    }
+  `;
 }
 
   function update(){
