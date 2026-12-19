@@ -953,6 +953,57 @@ show('notesView',get('notes')||'Thank you for your business!');
 document.getElementById('date').value=new Date().toISOString().slice(0,10);
   refreshSuggestions();
 update();
+  function saveInvoice() {
+
+  const documentNumber = document.getElementById("number").value.trim();
+  const customerName = document.getElementById("customer").value.trim();
+
+  if (!documentNumber || !customerName) {
+    alert("Please enter the document number and customer name.");
+    return;
+  }
+
+  const items = [];
+
+  document.querySelectorAll(".item-row").forEach(row => {
+    items.push({
+      name: row.querySelector(".item-name").value,
+      quantity: row.querySelector(".item-quantity").value,
+      price: row.querySelector(".item-price").value
+    });
+  });
+
+  const savedDocument = {
+    id: Date.now(),
+    number: documentNumber,
+    date: document.getElementById("date").value,
+    type: document.getElementById("type").value,
+    currency: document.getElementById("currency").value,
+    business: document.getElementById("business").value,
+    customer: customerName,
+    phone: document.getElementById("customerPhone").value,
+    account: document.getElementById("customerAccount").value,
+    items: items,
+    subtotal: document.getElementById("subtotalView").textContent,
+    discount: document.getElementById("discountView").textContent,
+    tax: document.getElementById("taxView").textContent,
+    total: document.getElementById("totalView").textContent,
+    status: document.getElementById("paymentStatus").value
+  };
+
+  let savedDocuments = JSON.parse(
+    localStorage.getItem("savedInvoices") || "[]"
+  );
+
+  savedDocuments.push(savedDocument);
+
+  localStorage.setItem(
+    "savedInvoices",
+    JSON.stringify(savedDocuments)
+  );
+
+  alert("Document saved successfully!");
+        }
 </script>
 </body>
   </html>
