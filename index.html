@@ -649,6 +649,23 @@ oninput="update()">
 <option value="Paid">Paid</option>
 </select>
 
+  <label>Amount paid</label>
+
+<input
+  type="number"
+  id="amountPaid"
+  placeholder="Enter amount received"
+  min="0"
+  step="0.01"
+  value="0"
+  oninput="update()"
+>
+
+<p>
+  Outstanding balance:
+  <strong id="outstandingBalanceView">0.00</strong>
+</p>
+
 <div class="actions">
 <button type="button" onclick="saveInvoice()">Save Document</button>
 <button type="button" class="secondary" onclick="window.print()">Print / Save as PDF</button>
@@ -900,6 +917,21 @@ const discount=subtotal*discountRate/100;
 const taxableAmount=subtotal-discount;
 const tax=taxableAmount*taxRate/100;
 const total=taxableAmount+tax;
+const amountPaid = Math.max(0, Number(get('amountPaid')) || 0);
+
+const outstandingBalance = Math.max(0, total - amountPaid);
+
+show('outstandingBalanceView', money(outstandingBalance));
+
+const paymentStatus = document.getElementById('paymentStatus');
+
+if (amountPaid >= total && total > 0) {
+  paymentStatus.value = 'Paid';
+} else if (amountPaid > 0) {
+  paymentStatus.value = 'Partially Paid';
+} else {
+  paymentStatus.value = 'Unpaid';
+}
 
 show('subtotalView',money(subtotal));
 show('discountRateView',discountRate);
@@ -934,7 +966,7 @@ ${itemData.map((item,index)=>`
 </table>
 </div>`;
 show('totalView',money(total));
-    const bank=get('bank').trim();
+const bank=get('bank').trim();
 const accountName=get('accountName').trim();
 const accountNumber=get('accountNumber').trim();
 const paymentInstructions=get('paymentInstructions').trim();
@@ -998,7 +1030,9 @@ customer: customerName,
     discount: document.getElementById("discountView").textContent,
     tax: document.getElementById("taxView").textContent,
     total: document.getElementById("totalView").textContent,
-    status: document.getElementById("paymentStatus").value
+    amountPaid: Number(document.getElementById("amountPaid").value) || 0,
+outstandingBalance: Math.max(0, Number(document.getElementById("totalView").textContent.replace(/[^0-9.-]/g, "")) - (Number(document.getElementById("amountPaid").value) || 0)),
+status: document.getElementById("paymentStatus").value
   };
 
   let savedDocuments = JSON.parse(
@@ -1146,6 +1180,7 @@ document.querySelector(
     discountRate: doc.discountRate || 0,
     taxRate: doc.taxRate || 0,
     notes: doc.notes,
+    amountPaid: doc.amountPaid || 0,
     paymentStatus: doc.status
   };
 
