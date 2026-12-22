@@ -1001,9 +1001,51 @@ update();
     "savedInvoices",
     JSON.stringify(savedDocuments)
   );
-
+  renderInvoiceHistory();
   alert("Document saved successfully!");
         }
+  function renderInvoiceHistory() {
+
+  const savedDocuments = JSON.parse(
+    localStorage.getItem("savedInvoices") || "[]"
+  );
+
+  const historyBody = document.getElementById("invoiceHistoryBody");
+
+  historyBody.innerHTML = "";
+
+  if (savedDocuments.length === 0) {
+    historyBody.innerHTML =
+      '<tr><td colspan="6" style="text-align:center;">No saved documents yet.</td></tr>';
+    return;
+  }
+
+  savedDocuments.slice().reverse().forEach(doc => {
+
+    const row = document.createElement("tr");
+
+    const values = [
+      doc.date,
+      doc.number,
+      doc.customer,
+      doc.total,
+      doc.status,
+      "—"
+    ];
+
+    values.forEach(value => {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+      row.appendChild(cell);
+    });
+
+    historyBody.appendChild(row);
+
+  });
+
+}
+
+renderInvoiceHistory();
 </script>
 </body>
   </html>
