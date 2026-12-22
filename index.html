@@ -666,7 +666,8 @@ Manage previous documents and search customer records.
 <label>Search customer history</label>
 
 <input type="search" id="historySearch"
-placeholder="Customer name, phone or account number">
+placeholder="Customer name, phone or account number"
+oninput="renderInvoiceHistory()">
 
 <div class="table-wrap">
 <table class="items-table">
@@ -1020,8 +1021,26 @@ update();
     return;
   }
 
-  savedDocuments.slice().reverse().forEach(doc => {
+  const search = document.getElementById("historySearch")
+  .value.trim().toLowerCase();
 
+const filteredDocuments = savedDocuments.filter(doc => {
+
+  return [doc.customer, doc.phone, doc.account]
+    .some(value =>
+      String(value || "").toLowerCase().includes(search)
+    );
+
+});
+
+if (filteredDocuments.length === 0) {
+  historyBody.innerHTML =
+    '<tr><td colspan="6" style="text-align:center;">No matching documents found.</td></tr>';
+  return;
+}
+
+filteredDocuments.slice().reverse().forEach(doc => {
+  
     const row = document.createElement("tr");
 
     const values = [
