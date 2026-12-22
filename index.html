@@ -758,10 +758,20 @@ No saved documents yet.
     <span id="taxView">0.00</span>
   </p>
 
-  <div class="total">
+    <div class="total">
     GRAND TOTAL:
     <span id="totalView">0.00</span>
   </div>
+
+  <p>
+    Amount Paid:
+    <strong id="amountPaidView">0.00</strong>
+  </p>
+
+  <p>
+    Outstanding Balance:
+    <strong id="outstandingBalanceInvoiceView">0.00</strong>
+  </p>
 </div>
   
 <hr>
@@ -922,6 +932,9 @@ const amountPaid = Math.max(0, Number(get('amountPaid')) || 0);
 const outstandingBalance = Math.max(0, total - amountPaid);
 
 show('outstandingBalanceView', money(outstandingBalance));
+
+    show('amountPaidView', money(amountPaid));
+show('outstandingBalanceInvoiceView', money(outstandingBalance));
 
 const paymentStatus = document.getElementById('paymentStatus');
 
