@@ -981,7 +981,15 @@ update();
     type: document.getElementById("type").value,
     currency: document.getElementById("currency").value,
     business: document.getElementById("business").value,
-    customer: customerName,
+contact: document.getElementById("contact").value,
+bank: document.getElementById("bank").value,
+accountName: document.getElementById("accountName").value,
+accountNumber: document.getElementById("accountNumber").value,
+paymentInstructions: document.getElementById("paymentInstructions").value,
+discountRate: document.getElementById("discountRate").value,
+taxRate: document.getElementById("taxRate").value,
+notes: document.getElementById("notes").value,
+customer: customerName,
     phone: document.getElementById("customerPhone").value,
     account: document.getElementById("customerAccount").value,
     items: items,
@@ -1048,8 +1056,7 @@ filteredDocuments.slice().reverse().forEach(doc => {
       doc.number,
       doc.customer,
       doc.total,
-      doc.status,
-      "—"
+      doc.status
     ];
 
     values.forEach(value => {
@@ -1057,7 +1064,19 @@ filteredDocuments.slice().reverse().forEach(doc => {
       cell.textContent = value;
       row.appendChild(cell);
     });
+    const actionCell = document.createElement("td");
 
+const openButton = document.createElement("button");
+
+openButton.type = "button";
+openButton.textContent = "Open";
+
+openButton.onclick = function () {
+  openSavedInvoice(doc.id);
+};
+
+actionCell.appendChild(openButton);
+row.appendChild(actionCell);
     historyBody.appendChild(row);
 
   });
@@ -1065,6 +1084,67 @@ filteredDocuments.slice().reverse().forEach(doc => {
 }
 
 renderInvoiceHistory();
+  function openSavedInvoice(id) {
+
+  const savedDocuments = JSON.parse(
+    localStorage.getItem("savedInvoices") || "[]"
+  );
+
+  const doc = savedDocuments.find(item => item.id === id);
+
+  if (!doc) {
+    alert("Document not found.");
+    return;
+  }
+
+  if (!confirm("Open this document? Unsaved form changes will be replaced.")) {
+    return;
+  }
+
+  const fields = {
+    number: doc.number,
+    date: doc.date,
+    type: doc.type,
+    currency: doc.currency,
+    business: doc.business,
+    contact: doc.contact,
+    customer: doc.customer,
+    customerPhone: doc.phone,
+    customerAccount: doc.account,
+    bank: doc.bank,
+    accountName: doc.accountName,
+    accountNumber: doc.accountNumber,
+    paymentInstructions: doc.paymentInstructions,
+    discountRate: doc.discountRate || 0,
+    taxRate: doc.taxRate || 0,
+    notes: doc.notes,
+    paymentStatus: doc.status
+  };
+
+  Object.entries(fields).forEach(([key, value]) => {
+    document.getElementById(key).value = value ?? "";
+  });
+
+  document.getElementById("items").innerHTML = "";
+
+  (doc.items || []).forEach(item => {
+
+    addItem();
+
+    const rows = document.querySelectorAll(".item-row");
+    const row = rows[rows.length - 1];
+
+    row.querySelector(".item-name").value = item.name;
+    row.querySelector(".item-quantity").value = item.quantity;
+    row.querySelector(".item-price").value = item.price;
+
+  });
+
+  update();
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+
+      }
 </script>
 </body>
   </html>
