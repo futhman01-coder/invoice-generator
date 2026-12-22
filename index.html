@@ -954,6 +954,7 @@ show('notesView',get('notes')||'Thank you for your business!');
 document.getElementById('date').value=new Date().toISOString().slice(0,10);
   refreshSuggestions();
 update();
+  let editingInvoiceId = null;
   function saveInvoice() {
 
   const documentNumber = document.getElementById("number").value.trim();
@@ -975,7 +976,7 @@ update();
   });
 
   const savedDocument = {
-    id: Date.now(),
+    id: editingInvoiceId !== null ? editingInvoiceId : Date.now(),
     number: documentNumber,
     date: document.getElementById("date").value,
     type: document.getElementById("type").value,
@@ -1004,14 +1005,36 @@ customer: customerName,
     localStorage.getItem("savedInvoices") || "[]"
   );
 
+  if (editingInvoiceId !== null) {
+
+  const existingIndex = savedDocuments.findIndex(
+    doc => doc.id === editingInvoiceId
+  );
+
+  if (existingIndex !== -1) {
+    savedDocuments[existingIndex] = savedDocument;
+  } else {
+    savedDocuments.push(savedDocument);
+  }
+
+} else {
+
   savedDocuments.push(savedDocument);
 
+}
   localStorage.setItem(
     "savedInvoices",
     JSON.stringify(savedDocuments)
   );
   renderInvoiceHistory();
-  alert("Document saved successfully!");
+
+editingInvoiceId = null;
+
+document.querySelector(
+  'button[onclick="saveInvoice()"]'
+).textContent = "Save Document";
+
+alert("Document saved successfully!");
         }
   function renderInvoiceHistory() {
 
@@ -1096,6 +1119,11 @@ renderInvoiceHistory();
     alert("Document not found.");
     return;
   }
+    editingInvoiceId = doc.id;
+
+document.querySelector(
+  'button[onclick="saveInvoice()"]'
+).textContent = "Update Document";
 
   if (!confirm("Open this document? Unsaved form changes will be replaced.")) {
     return;
