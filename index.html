@@ -1431,11 +1431,13 @@ currentPaymentHistory = Array.isArray(doc.paymentHistory)
   });
 
  renderPaymentHistory();
-  renderSavedCustomerNames();
-  update();
+update();
 
-  window.scrollTo({ top: 0, behavior: "smooth" });
+window.scrollTo({ top: 0, behavior: "smooth" });
       }
+
+renderSavedCustomerNames();
+
 </script>
 </body>
   </html>
