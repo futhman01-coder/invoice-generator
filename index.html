@@ -537,9 +537,9 @@ button.secondary{background:#16835b}
 <option value="NONE">No Currency Symbol</option>
 </select>
 <label>Document type</label>
-<select id="type" onchange="update()">
-<option>INVOICE</option>
-<option>RECEIPT</option>
+<select id="type" onchange="handleDocumentTypeChange()">
+  <option>INVOICE</option>
+  <option>RECEIPT</option>
 </select>
 
 <div class="grid">
@@ -913,6 +913,39 @@ row.innerHTML=`
 tbody.appendChild(row);
     update();
   }
+  function generateDocumentNumber() {
+  const type = document.getElementById("type").value;
+  const prefix = type.toLowerCase() === "receipt" ? "REC" : "INV";
+
+  const key = "documentCounter_" + prefix;
+  let counter = Number(localStorage.getItem(key)) || 0;
+
+  const documents = JSON.parse(
+    localStorage.getItem("savedInvoices") || "[]"
+  );
+
+  let number;
+
+  do {
+    counter++;
+    number = prefix + "-" + String(counter).padStart(6, "0");
+  } while (documents.some(doc => doc.number === number));
+
+  localStorage.setItem(key, counter);
+
+  return number;
+  }
+  function handleDocumentTypeChange() {
+  const numberField = document.getElementById("number");
+  const type = document.getElementById("type").value;
+  const prefix = type.toLowerCase() === "receipt" ? "REC" : "INV";
+
+  if (!numberField.value.startsWith(prefix + "-")) {
+    numberField.value = generateDocumentNumber();
+  }
+
+  update();
+  }
   function newInvoice() {
 
   if (!confirm("Start a new invoice? Unsaved changes will be lost.")) {
@@ -925,7 +958,7 @@ tbody.appendChild(row);
   document.getElementById("customer").value = "";
   document.getElementById("customerPhone").value = "";
   document.getElementById("customerAccount").value = "";
-  document.getElementById("number").value = "";
+  document.getElementById("number").value = generateDocumentNumber();
   document.getElementById("notes").value = "";
 
   document.getElementById("amountPaid").value = 0;
@@ -1437,7 +1470,10 @@ window.scrollTo({ top: 0, behavior: "smooth" });
       }
 
 renderSavedCustomerNames();
-
+if (!document.getElementById("number").value.trim()) {
+  document.getElementById("number").value = generateDocumentNumber();
+  update();
+}
 </script>
 </body>
   </html>
