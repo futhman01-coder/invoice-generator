@@ -1102,7 +1102,13 @@ update();
     alert("This payment exceeds the outstanding balance.");
     return;
   }
-
+  if (currentPaymentHistory.length === 0 && currentPaid > 0) {
+  currentPaymentHistory.push({
+    amount: currentPaid,
+    date: "",
+    reference: "Previously received payment"
+  });
+  }
   currentPaymentHistory.push({
     amount: amount,
     date: date,
@@ -1120,7 +1126,19 @@ update();
   }
   function renderPaymentHistory() {
   const container = document.getElementById('paymentHistoryList');
+  document.getElementById('amountPaid').readOnly =
+  currentPaymentHistory.length > 0;
+    if (currentPaymentHistory.length > 0) {
+  const totalPaid = currentPaymentHistory.reduce(
+    (sum, payment) => sum + Number(payment.amount),
+    0
+  );
 
+  document.getElementById('amountPaid').value =
+    totalPaid.toFixed(2);
+
+  update();
+    }
   if (currentPaymentHistory.length === 0) {
     container.innerHTML = "No instalment payments recorded yet.";
     return;
@@ -1341,8 +1359,6 @@ currentPaymentHistory = Array.isArray(doc.paymentHistory)
   ? [...doc.paymentHistory]
   : [];
 
-renderPaymentHistory();
-
   Object.entries(fields).forEach(([key, value]) => {
     document.getElementById(key).value = value ?? "";
   });
@@ -1362,10 +1378,11 @@ renderPaymentHistory();
 
   });
 
+    renderPaymentHistory();
+
   update();
 
   window.scrollTo({ top: 0, behavior: "smooth" });
-
       }
 </script>
 </body>
