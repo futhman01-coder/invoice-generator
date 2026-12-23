@@ -563,7 +563,14 @@ button.secondary{background:#16835b}
 
 <div>
 <label>Customer name</label>
-<input id="customer" placeholder="Customer name" oninput="update()">
+<input
+  id="customer"
+  list="savedCustomerNames"
+  placeholder="Customer name"
+  oninput="update(); findCustomer()"
+>
+
+<datalist id="savedCustomerNames"></datalist>
 
 <label>Customer phone number (optional)</label>
 <input type="tel" id="customerPhone" placeholder="Enter customer phone number">
@@ -1157,6 +1164,51 @@ update();
     container.appendChild(entry);
   });
   }
+  function renderSavedCustomerNames() {
+  const savedDocuments = JSON.parse(
+    localStorage.getItem("savedInvoices") || "[]"
+  );
+
+  const customerList = document.getElementById("savedCustomerNames");
+
+  const customers = [
+    ...new Map(
+      savedDocuments
+        .filter(doc => doc.customer)
+        .map(doc => [doc.customer.toLowerCase(), doc.customer])
+    ).values()
+  ];
+
+  customerList.innerHTML = "";
+
+  customers.forEach(name => {
+    const option = document.createElement("option");
+    option.value = name;
+    customerList.appendChild(option);
+  });
+  }
+  function findCustomer() {
+  const customerName = document.getElementById("customer").value.trim();
+
+  if (!customerName) return;
+
+  const savedDocuments = JSON.parse(
+    localStorage.getItem("savedInvoices") || "[]"
+  );
+
+  const customer = savedDocuments.find(
+    doc => doc.customer &&
+    doc.customer.toLowerCase() === customerName.toLowerCase()
+  );
+
+  if (!customer) return;
+
+  document.getElementById("customerPhone").value =
+    customer.phone || "";
+
+  document.getElementById("customerAccount").value =
+    customer.account || "";
+  }
   function saveInvoice() {
 
   const documentNumber = document.getElementById("number").value.trim();
@@ -1232,7 +1284,7 @@ status: document.getElementById("paymentStatus").value
     JSON.stringify(savedDocuments)
   );
   renderInvoiceHistory();
-
+renderSavedCustomerNames();
 editingInvoiceId = null;
 
 document.querySelector(
@@ -1378,8 +1430,8 @@ currentPaymentHistory = Array.isArray(doc.paymentHistory)
 
   });
 
-    renderPaymentHistory();
-
+ renderPaymentHistory();
+  renderSavedCustomerNames();
   update();
 
   window.scrollTo({ top: 0, behavior: "smooth" });
