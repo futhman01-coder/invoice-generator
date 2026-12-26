@@ -569,7 +569,35 @@ button.secondary{background:#16835b}
   font-size:16px;
   margin-top:12px;
 }
-  
+/* CUSTOM BUSINESS BRANDING */
+
+.paper .invoice-heading {
+  color: var(--brand-color, #173b68);
+}
+
+.paper .items-table th {
+  background: var(--brand-color, #173b68);
+}
+
+.paper .items-table tbody tr:last-child td {
+  border-bottom-color: var(--brand-color, #173b68);
+}
+
+.paper.template-modern .paper-top {
+  border-bottom-color: var(--brand-color, #173b68);
+}
+
+.paper.template-modern .total {
+  background: var(--brand-color, #173b68);
+}
+
+.paper.template-minimal .total {
+  color: var(--brand-color, #173b68);
+  border-top-color: var(--brand-color, #173b68);
+  }
+  .paper.template-modern .items-table th {
+  background: var(--brand-color, #0f766e);
+  }
 </style>
 </head>
 <body>
@@ -619,7 +647,13 @@ button.secondary{background:#16835b}
 <input type="file" id="logoInput" accept="image/*" onchange="previewLogo(event)">
   <label>Bank name (optional)</label>
 <input type="text" id="bank" placeholder="e.g. GTBank" oninput="update()">
-
+  <label>Business brand colour</label>
+<input
+  type="color"
+  id="brandColor"
+  value="#173b68"
+  oninput="applyBranding()"
+>
 <label>Account name (optional)</label>
 <input type="text" id="accountName" placeholder="Account holder's name" oninput="update()">
 
@@ -982,6 +1016,15 @@ row.innerHTML=`
 tbody.appendChild(row);
     update();
   }
+  function applyBranding() {
+  const color = document.getElementById("brandColor").value;
+
+  const paper = document.querySelector(".paper");
+
+  paper.style.setProperty("--brand-color", color);
+
+  localStorage.setItem("invoiceBrandColor", color);
+  }
   function applyTemplate() {
   const template = document.getElementById("documentTemplate").value;
   const paper = document.querySelector(".paper");
@@ -1064,20 +1107,28 @@ tbody.appendChild(row);
 
   window.scrollTo(0, 0);
   }
-function previewLogo(event){
-  const file=event.target.files[0];
-  const logo=document.getElementById('logoView');
+function previewLogo(event) {
+  const file = event.target.files[0];
+  const logo = document.getElementById("logoView");
 
-  if(!file){
-    logo.style.display='none';
+  if (!file) return;
+
+  if (file.size > 1024 * 1024) {
+    alert("Please select a logo smaller than 1 MB.");
+    event.target.value = "";
     return;
   }
 
-  const reader=new FileReader();
+  const reader = new FileReader();
 
-  reader.onload=function(){
-    logo.src=reader.result;
-    logo.style.display='block';
+  reader.onload = function () {
+    try {
+      localStorage.setItem("invoiceBusinessLogo", reader.result);
+      logo.src = reader.result;
+      logo.style.display = "block";
+    } catch (error) {
+      alert("Unable to save logo. Please use a smaller image.");
+    }
   };
 
   reader.readAsDataURL(file);
@@ -1344,6 +1395,7 @@ update();
   });
 
   const savedDocument = {
+    brandColor: document.getElementById("brandColor").value,
     template: document.getElementById("documentTemplate").value,
     id: editingInvoiceId !== null ? editingInvoiceId : Date.now(),
     number: documentNumber,
@@ -1504,7 +1556,10 @@ document.querySelector(
   doc.template || "classic";
 
 applyTemplate();
-    
+   document.getElementById("brandColor").value =
+  doc.brandColor || "#173b68";
+
+applyBranding(); 
   const fields = {
     number: doc.number,
     date: doc.date,
@@ -1556,6 +1611,59 @@ window.scrollTo({ top: 0, behavior: "smooth" });
       }
 
 renderSavedCustomerNames();
+  // Restore saved business branding
+
+const savedBrandColor = localStorage.getItem("invoiceBrandColor");
+
+if (savedBrandColor) {
+  document.getElementById("brandColor").value = savedBrandColor;
+}
+
+applyBranding();
+
+const savedLogo = localStorage.getItem("invoiceBusinessLogo");
+
+if (savedLogo) {
+  const logo = document.getElementById("logoView");
+  logo.src = savedLogo;
+  logo.style.display = "block";
+}
+  // Save and restore business profile
+
+const businessProfileFields = [
+  "business",
+  "contact",
+  "bank",
+  "accountName",
+  "accountNumber",
+  "paymentInstructions"
+];
+
+const savedBusinessProfile = JSON.parse(
+  localStorage.getItem("invoiceBusinessProfile") || "{}"
+);
+
+businessProfileFields.forEach(id => {
+  const field = document.getElementById(id);
+
+  if (savedBusinessProfile[id] !== undefined) {
+    field.value = savedBusinessProfile[id];
+  }
+
+  field.addEventListener("input", function () {
+    const profile = {};
+
+    businessProfileFields.forEach(fieldId => {
+      profile[fieldId] = document.getElementById(fieldId).value;
+    });
+
+    localStorage.setItem(
+      "invoiceBusinessProfile",
+      JSON.stringify(profile)
+    );
+  });
+});
+  update();
 if (!document.getElementById("number").value.trim()) {
   document.getElementById("number").value = generateDocumentNumber();
   update();
