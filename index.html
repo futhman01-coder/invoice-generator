@@ -141,6 +141,69 @@ button.secondary{background:#16835b}
   }
 
 }
+  /* MODERN BUSINESS TEMPLATE */
+
+.paper.template-modern .paper-top{
+  border-bottom:3px solid #0f766e;
+  padding-bottom:18px;
+}
+
+.paper.template-modern .invoice-heading{
+  color:#0f766e;
+}
+
+.paper.template-modern .items-table th{
+  background:#0f766e;
+  color:white;
+}
+
+.paper.template-modern .items-table td{
+  border-color:#d5e8e5;
+}
+
+.paper.template-modern .financial-summary{
+  background:#f0fdfa;
+  padding:15px;
+  border-radius:8px;
+}
+
+.paper.template-modern .total{
+  background:#0f766e;
+  color:white;
+}
+
+/* ELEGANT MINIMAL TEMPLATE */
+
+.paper.template-minimal .paper-top{
+  border-bottom:1px solid #222;
+  padding-bottom:18px;
+}
+
+.paper.template-minimal .invoice-heading{
+  color:#222;
+  font-weight:400;
+}
+
+.paper.template-minimal .items-table th{
+  background:#f4f4f4;
+  color:#222;
+}
+
+.paper.template-minimal .items-table td{
+  border-color:#e5e5e5;
+}
+
+.paper.template-minimal .financial-summary{
+  background:white;
+  border-top:1px solid #222;
+  padding:15px;
+}
+
+.paper.template-minimal .total{
+  background:white;
+  color:#222;
+  border-top:2px solid #222;
+}
 @page{
   size:A4;
   margin:8mm;
@@ -536,6 +599,12 @@ button.secondary{background:#16835b}
 <option value="SAR">Saudi Riyal (﷼)</option>
 <option value="NONE">No Currency Symbol</option>
 </select>
+  <label>Document template</label>
+<select id="documentTemplate" onchange="applyTemplate()">
+  <option value="classic">Classic Corporate</option>
+  <option value="modern">Modern Business</option>
+  <option value="minimal">Elegant Minimal</option>
+</select>
 <label>Document type</label>
 <select id="type" onchange="handleDocumentTypeChange()">
   <option>INVOICE</option>
@@ -913,6 +982,18 @@ row.innerHTML=`
 tbody.appendChild(row);
     update();
   }
+  function applyTemplate() {
+  const template = document.getElementById("documentTemplate").value;
+  const paper = document.querySelector(".paper");
+
+  paper.classList.remove("template-modern", "template-minimal");
+
+  if (template === "modern") {
+    paper.classList.add("template-modern");
+  } else if (template === "minimal") {
+    paper.classList.add("template-minimal");
+  }
+  }
   function generateDocumentNumber() {
   const type = document.getElementById("type").value;
   const prefix = type.toLowerCase() === "receipt" ? "REC" : "INV";
@@ -1263,6 +1344,7 @@ update();
   });
 
   const savedDocument = {
+    template: document.getElementById("documentTemplate").value,
     id: editingInvoiceId !== null ? editingInvoiceId : Date.now(),
     number: documentNumber,
     date: document.getElementById("date").value,
@@ -1418,7 +1500,11 @@ document.querySelector(
   if (!confirm("Open this document? Unsaved form changes will be replaced.")) {
     return;
   }
+  document.getElementById("documentTemplate").value =
+  doc.template || "classic";
 
+applyTemplate();
+    
   const fields = {
     number: doc.number,
     date: doc.date,
